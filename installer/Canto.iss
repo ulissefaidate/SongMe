@@ -25,8 +25,8 @@ OutputBaseFilename=Canto-Setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
-ArchitecturesAllowed=x64
-ArchitecturesInstallIn64BitMode=x64
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
 UninstallDisplayName=Canto
 
 [Languages]
@@ -67,16 +67,19 @@ Type: files;          Name: "{app}\state.json"
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   ResultCode: Integer;
-  Params: String;
+  PsExe, Params: String;
 begin
   if CurStep = ssPostInstall then
   begin
     WizardForm.StatusLabel.Caption := 'Scarico e installo i componenti (10-40 minuti la prima volta)...';
+    PsExe := ExpandConstant('{win}\Sysnative\WindowsPowerShell\v1.0\powershell.exe');
+    if not FileExists(PsExe) then
+      PsExe := 'powershell.exe';
     Params := '-NoProfile -ExecutionPolicy Bypass -File "' + ExpandConstant('{app}\installer\bootstrap.ps1') +
               '" -InstallDir "' + ExpandConstant('{app}') + '" -Repo "{#Repo}"';
     if WizardIsTaskSelected('reinstall') then
       Params := Params + ' -Reinstall';
-    if (not Exec('powershell.exe', Params, '', SW_SHOW, ewWaitUntilTerminated, ResultCode)) or (ResultCode <> 0) then
+    if (not Exec(PsExe, Params, '', SW_SHOW, ewWaitUntilTerminated, ResultCode)) or (ResultCode <> 0) then
       MsgBox('L''installazione dei componenti non e'' riuscita.' + #13#10 +
              'Controlla la connessione a internet e riavvia Canto-Setup.exe: riparte da dove si era fermato.' + #13#10 +
              'Dettagli: ' + ExpandConstant('{app}\data\install.log'), mbError, MB_OK);

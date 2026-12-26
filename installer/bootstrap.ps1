@@ -146,10 +146,22 @@ try {
     Step "4/6  PyTorch (GPU o CPU)"
     $pin = (Select-String -Path (Join-Path $AppDir "constraints.txt") -Pattern '^torch==(.+)$').Matches[0].Groups[1].Value.Trim()
     $flavor = "cpu"
+    $nvidiaSmi = $null
+    $cmd = Get-Command nvidia-smi -ErrorAction SilentlyContinue
+    if ($cmd) {
+        $nvidiaSmi = $cmd.Source
+    } else {
+        foreach ($cand in @(
+            (Join-Path $env:WINDIR "Sysnative\nvidia-smi.exe"),
+            (Join-Path $env:ProgramFiles "NVIDIA Corporation\NVSMI\nvidia-smi.exe")
+        )) {
+            if (Test-Path $cand) { $nvidiaSmi = $cand; break }
+        }
+    }
     if ($env:CANTO_TORCH) {
         $flavor = $env:CANTO_TORCH                                 # manual override: cpu | cu126 | cu128
-    } elseif (Get-Command nvidia-smi -ErrorAction SilentlyContinue) {
-        $smi = (& nvidia-smi 2>$null | Out-String)
+    } elseif ($nvidiaSmi) {
+        $smi = (& $nvidiaSmi 2>$null | Out-String)
         if ($smi -match "CUDA Version:\s*(\d+)\.(\d+)") {
             $major = [int]$Matches[1]; $minor = [int]$Matches[2]
             if ($major -gt 12 -or ($major -eq 12 -and $minor -ge 8)) { $flavor = "cu128" }
