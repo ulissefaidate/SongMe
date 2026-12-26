@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# Canto - singing coach
+# Copyright (c) 2026 Bartolo - MIT License (see the LICENSE file)
+#
+# AI-assisted project: the code was generated with Claude (Anthropic) in an iterative conversation.
+# The idea, the requirements, the design decisions, the testing and the debugging were done by the author.
 """Canto - phase 1: file-based analysis (command line).
 
 What this program does
@@ -224,6 +229,25 @@ def notes_as_words(midi, min_len=0.12, hyst=0.8, gap=6):
     return out
 
 
+def python_exe():
+    """Path of a console python.exe.
+
+    The installed app runs under pythonw.exe (no console window). Child processes such as Demucs
+    must be started with the console version instead.
+    """
+    exe = Path(sys.executable)
+    return str(exe.with_name("python.exe")) if exe.name.lower() == "pythonw.exe" else str(exe)
+
+
+def run_cmd(cmd):
+    """Run a command and wait for it. Without a console (pythonw) hide the child's window and detach its stdio."""
+    kw = {}
+    if Path(sys.executable).name.lower() == "pythonw.exe":
+        kw = dict(stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    subprocess.check_call(cmd, **kw)
+
+
 def cmd_prep(a):
     """Command 'prep': the slow, one-time preparation of a song.
 
@@ -247,8 +271,8 @@ def cmd_prep(a):
             to_wav(a.song, voc)
         else:
             print("Separazione voce con Demucs (la prima volta scarica il modello)...")
-            subprocess.check_call([sys.executable, "-m", "demucs", "--two-stems=vocals", "-n", "htdemucs",
-                                   "-d", dev(), "-o", str(d / "sep"), "--filename", "{stem}.{ext}", a.song])
+            run_cmd([python_exe(), "-m", "demucs", "--two-stems=vocals", "-n", "htdemucs",
+                     "-d", dev(), "-o", str(d / "sep"), "--filename", "{stem}.{ext}", a.song])
             for s_ in ("vocals", "no_vocals"):
                 (d / "sep" / "htdemucs" / f"{s_}.wav").replace(d / f"{s_}.wav")
     print("Estrazione melodia...")

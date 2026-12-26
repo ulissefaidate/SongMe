@@ -1,9 +1,19 @@
+# Python
 .venv/
-old/
-canto_data/
 __pycache__/
+*.pyc
+
+# Canto cache: separated audio, melodies, reports (can be huge and are not yours to share)
+canto_data/
+
+# Never upload songs, stems or recordings
 *.wav
 *.mp3
 *.flac
 *.m4a
 *.ogg
+
+# Old versions kept locally
+old/
+dist/
+installer/Output/

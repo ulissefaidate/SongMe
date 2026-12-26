@@ -1,12 +1,13 @@
-# Installa PRIMA torch/torchaudio con CUDA da https://pytorch.org/get-started/locally/
+# Install PyTorch FIRST (see INSTALL.md), then:
+#   pip install -r requirements.txt -c constraints.txt
 demucs
 torchcrepe
 librosa
 soundfile
 sounddevice
 numpy
-matplotlib
-whisperx
 scipy
+matplotlib
 PySide6
 pyqtgraph
+# optional, better quality when transposing: pyrubberband + the "rubberband" program in the PATH

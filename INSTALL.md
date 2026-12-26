@@ -3,6 +3,8 @@
 This guide assumes **zero experience**. Follow the steps **in order** and do the **✅ Check** after each one.
 If a check fails, do not continue: go to [Troubleshooting](#8-troubleshooting).
 
+> 💡 **Windows and just want to use Canto?** Download `Canto-Setup.exe` from the Releases page instead: it does all of this for you.
+
 - **Time:** 30–60 minutes, mostly downloads.
 - **Disk space:** 5–15 GB (PyTorch and the AI models are big).
 - **Tested on:** Windows 11 with an NVIDIA GPU. The CPU-only path uses the same steps with a different PyTorch download.
@@ -181,7 +183,9 @@ pip install torch==2.8.0 torchaudio==2.8.0 --index-url INDEX
 
 ### Step 5.1 – Lock the PyTorch version
 
-Create a text file named **`constraints.txt`** in the project folder (Notepad → *Save as*, file type *All files*)
+> If you downloaded the project from GitHub, **`constraints.txt` is already in the folder** — skip to step 5.2.
+
+Otherwise create a text file named **`constraints.txt`** in the project folder (Notepad → *Save as*, file type *All files*)
 with exactly these two lines:
 
 ```

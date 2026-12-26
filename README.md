@@ -1,5 +1,13 @@
 # 🎤 Canto — a singing coach for your PC
 
+![AI-assisted](https://img.shields.io/badge/AI--assisted-Claude-6e56cf)
+![License: MIT](https://img.shields.io/badge/License-MIT-green)
+![Python 3.11](https://img.shields.io/badge/Python-3.11-blue)
+
+> 🤖 **AI-assisted project:** built with Claude (Anthropic) under my direction.
+> I came up with the idea and the requirements, made the design decisions, and tested and debugged it on real hardware —
+> see [How this project was built](#how-this-project-was-built).
+
 Sing along with a song and see **in real time where you go out of tune**, with the lyrics shown karaoke-style.
 When you finish, you get a verdict — **should you sing higher or lower?** — and the words that were hardest for you.
 
@@ -39,16 +47,27 @@ python -m venv .venv
 # 1) PyTorch FIRST, pinned to 2.8.0 (cu128 = CUDA 12.8; for CPU use .../whl/cpu)
 pip install torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cu128
 
-# 2) lock the versions, so no other package can replace PyTorch:
-#    create a file named constraints.txt containing exactly these two lines
-#        torch==2.8.0
-#        torchaudio==2.8.0
-
-# 3) the rest
+# 2) the rest. constraints.txt (in the repository) locks PyTorch, so no other package can replace it
 pip install -r requirements.txt -c constraints.txt
+
+# 3) optional: automatic alignment of plain .txt lyrics (not needed with .lrc files)
+pip install -r requirements-optional.txt -c constraints.txt
 ```
 
 Why pinned? WhisperX and other tools are not compatible with newer PyTorch versions.
+
+## Windows installer (no Python needed)
+
+If you just want to **use** Canto on Windows, download **`Canto-Setup.exe`** from the
+[Releases](../../releases) page and run it.
+
+- It installs a private copy of Python, PyTorch (GPU if you have an NVIDIA card, otherwise CPU) and everything else,
+  **without touching your system**. It needs internet and takes 10–40 minutes the first time.
+- Windows SmartScreen may warn about an unsigned app: **More info → Run anyway**.
+- **Updates:** when a new release is published, Canto offers to update at startup (a few seconds, only the code).
+  Your prepared songs live in `%LOCALAPPDATA%\Canto\data` and are never touched by an update.
+- Running the installer again **repairs** a broken installation without deleting your songs.
+- Maintainers: see [installer/MAINTAINER.md](installer/MAINTAINER.md) to build the installer and publish releases.
 
 ## Quick start (graphical interface)
 
@@ -160,6 +179,26 @@ The code is heavily commented on purpose, so it can be used to learn how the pie
 
 More in [INSTALL.md](INSTALL.md), section 8.
 
+## How this project was built
+
+**AI-assisted development, stated openly.** The code was generated with Claude (Anthropic) in an iterative
+conversation. I did not write it line by line, but I directed the work from the first idea to the final result.
+
+My contribution:
+
+- **Idea and requirements:** an app that analyses my voice, finds where I go out of tune, shows the lyrics to follow,
+  compares my voice with the song and tells me whether to sing higher or lower.
+- **Product decisions:** a desktop Python version with GPU support instead of the first web prototype;
+  an exercises mode for vocalises (voice only or with backing); the karaoke word fixed at the centre of the bar
+  and filled with blue; key transposition; a library of recent songs; a navigable graph of the final performance.
+- **Choices against the first proposals:** I rejected the continuous scrolling of the lyrics because it was confusing.
+- **Testing and debugging on real hardware:** Windows laptop with an NVIDIA RTX 3050. I reported the problems
+  (PyTorch/CUDA version conflicts, PowerShell policy, audio device errors, interface bugs with their tracebacks)
+  and checked each fix.
+- **Documentation and publishing:** English guides and didactic comments, so that the project can be understood and reused.
+
+The comments in the code explain what each part does and why, as a learning resource.
+
 ## Licences and legal notes
 
 - Add your project licence (e.g. MIT) in a `LICENSE` file.
@@ -176,5 +215,8 @@ More in [INSTALL.md](INSTALL.md), section 8.
 canto.py          audio processing and command line
 canto_gui.py      karaoke graphical interface
 requirements.txt  dependencies (install PyTorch first)
+constraints.txt   locks the PyTorch version
 INSTALL.md        foolproof step-by-step installation guide
+CHANGELOG.md      what changed in every version
+installer/        Windows installer sources + maintainer guide
 ```

@@ -1,0 +1,3 @@
+# Optional: automatic alignment of a plain .txt lyrics file (not needed with .lrc files)
+#   pip install -r requirements-optional.txt -c constraints.txt
+whisperx
