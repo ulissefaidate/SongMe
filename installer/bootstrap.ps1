@@ -29,8 +29,9 @@ $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"     # makes Invoke-WebRequest MUCH faster
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$PythonVersion = "3.11.9"                    # last 3.11 release that ships a Windows installer
-$PythonUrl = "https://www.python.org/ftp/python/$PythonVersion/python-$PythonVersion-amd64.exe"
+$PythonVersion = "3.11.9"
+# Official PSF NuGet package: full portable Python (no registry edits, never touches system Python)
+$PythonUrl = "https://api.nuget.org/v3-flatcontainer/python/$PythonVersion/python.$PythonVersion.nupkg"
 $FfmpegUrls = @(
     "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip",
     "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip"
@@ -91,11 +92,18 @@ try {
     if (Test-Path $Py) {
         Write-Host "  gia' installato"
     } else {
-        $installer = Join-Path $Tmp "python-installer.exe"
-        Get-File $PythonUrl $installer
-        $pargs = "/quiet InstallAllUsers=0 TargetDir=`"$PyDir`" PrependPath=0 Include_launcher=0 Include_test=0 Include_doc=0 Shortcuts=0 AssociateFiles=0"
-        $p = Start-Process -FilePath $installer -ArgumentList $pargs -Wait -PassThru
-        if ($p.ExitCode -ne 0 -or -not (Test-Path $Py)) { throw "Installazione di Python fallita (codice $($p.ExitCode))" }
+        $pyzip = Join-Path $Tmp "python-$PythonVersion.zip"
+        $pytmp = Join-Path $EnvDir "python.tmp"
+        Get-File $PythonUrl $pyzip
+        if (Test-Path $pytmp) { Remove-Item -Recurse -Force $pytmp }
+        Expand-Archive -Path $pyzip -DestinationPath $pytmp -Force
+        if (Test-Path $PyDir) { Remove-Item -Recurse -Force $PyDir }
+        Move-Item -Path (Join-Path $pytmp "tools") -Destination $PyDir
+        Remove-Item -Recurse -Force $pytmp
+        if (-not (Test-Path $Py)) { throw "Estrazione di Python fallita: $Py non trovato" }
+    }
+    if (-not (Test-Path (Join-Path $PyDir "Scripts\pip.exe"))) {
+        Run-Py -m ensurepip --upgrade
     }
     Run-Py -m pip install --upgrade pip --quiet
 
